@@ -1,46 +1,32 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const read=(file)=>readFileSync(file,"utf8");
 const base="app/demos/wigwam-finance/";
-const ui=read(base+"MeetingPresentation.tsx");
-const route=read(base+"page.tsx");
-const docs=read("docs/WIGWAM_FINANCE_DEMO.md");
-test("Public entry uses only the six-stage meeting presentation in order",()=>{
+const ui=readFileSync(base+"MeetingPresentation.tsx","utf8");
+const route=readFileSync(base+"page.tsx","utf8");
+test("Public entry is the focused six-part AP and PO proposal",()=>{
  assert.match(route,/return <MeetingPresentation\/>/);
- assert.doesNotMatch(route,/WigwamFinanceDemo/);
- assert.match(ui,/const tabs=\["Accounts Payable","Bank Reconciliation","Financial Reporting","AI Agents","Feasibility & security","Platform example"\]/);
- assert.match(ui,/page===3\?<AgentsPage\/>:page===4\?<FeasibilityPage\/>:<PlatformPage\/>/);
- assert.doesNotMatch(ui,/\b(?:Nick|Luke|Luc|Sarah|Sara)\b/i);
- assert.doesNotMatch(ui,/pain points/i);
- assert.doesNotMatch(ui.slice(ui.indexOf("function ProcessPage"),ui.indexOf("function EmailProposal")),/<textarea/i);
-});
-test("Reported needs and proposed workflows remain distinguished",()=>{
- assert.match(ui,/Phase 1 · confirmed delivery priority/);
- assert.match(ui,/ShareFinance inbox/);
+ assert.match(ui,/const tabs=\["Scope & priorities","Supplier invoices","Purchase order matching","Rig architecture","Interactive workspace","Delivery & investment"\]/);
  assert.match(ui,/SharePoint → Power Automate → Hubdoc/);
- assert.match(ui,/Month-end Excel review/);
- assert.match(ui,/central data warehouse/i);
+ assert.match(ui,/Monday\.com/);
+ assert.match(ui,/Investor reporting and bank reconciliation are deliberately excluded/);
  assert.doesNotMatch(ui,/Questions arising from the workflow|workflowQuestionGroups|function Questions/);
- assert.match(ui,/Proposed implementation · not final scope/);
- assert.match(docs,/Do not present these design assumptions as facts/);
- assert.match(docs,/precise authority, duties and approval thresholds are not known/);
+ assert.doesNotMatch(ui,/\b(?:Nick|Luke|Luc|Sarah|Sara|Jen)\b/i);
 });
-test("Seven specialist responsibilities and coordinated handoffs are present",()=>{
- for(const name of ["Entity Allocation Agent","Purchase Order Agent","AP Exception Assistant","Bank Reconciliation Agent","Card Spend Control Agent","Financial Reporting Agent","Financial Monitoring Agent"])assert.match(ui,new RegExp(name));
- assert.match(ui,/Finance Orchestrator/);
- assert.match(ui,/source-linked financial evidence/i);
- assert.match(ui,/Seven agent workflows/);
-});
-test("Interactive example preserves financial safety and truthful simulation boundaries",()=>{
- assert.match(ui,/Scripted, local simulation/);
+test("Rig first, controlled operational writes and finance authority",()=>{
+ assert.match(ui,/Rig-first · preferred/);
+ assert.match(ui,/Reading warehouse data does not by itself grant source-system write permissions/);
  assert.match(ui,/Original invoice evidence stays unchanged/);
  assert.match(ui,/Approval and payment remain with authorised people/);
- assert.match(ui,/native reconciliation must be confirmed/);
  assert.match(ui,/No email was sent/);
- assert.match(ui,/No system can guarantee zero security risk/);
- assert.match(ui,/Draft for review/);
- assert.match(ui,/Simulated send recorded\. No actual email was sent/);
- assert.match(ui,/Reversible pseudonymisation is not full anonymisation/);
- assert.match(ui,/ChatGPT Business.*separate product/);
+ assert.match(ui,/No real Xero write or payment occurred/);
+ assert.match(ui,/ready=checked&&entityOK&&codingOK&&!duplicate&&\(poOK\|\|eligibleNoPO\)/);
+ assert.match(ui,/disabled=\{!canEdit\|\|!ready\|\|!approved\}/);
+});
+test("Commercial estimate clearly distinguishes included support and dependencies",()=>{
+ assert.match(ui,/not a binding quotation/);
+ assert.match(ui,/Two months of post-launch support/);
+ assert.match(ui,/£0 additional/);
+ assert.match(ui,/applicable taxes/);
+ assert.match(ui,/Final scope, access, price, acceptance and support terms to be agreed/);
 });

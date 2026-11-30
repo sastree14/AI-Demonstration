@@ -1,3 +1,7 @@
+## Scope revision — 30 November 2026
+
+The public meeting presentation now focuses exclusively on supplier invoice processing (including correct company allocation and posting) and matching supplier invoices to Monday.com purchase orders. Rig-native delivery is preferred where supported; direct approved adapters are reserved for missing operational capabilities. Investor reporting and bank reconciliation are excluded from the initial commercial scope because Wigwam is exploring them in Rig. Finance retains approval and payment authority. The new commercial page is an indicative planning proposal, not a binding quotation; all examples are fictional and no live actions are performed. Earlier notes below are historical and superseded where inconsistent.
+
 # Wigwam Storage — finance operations demo
 
 ## Post-meeting revision (27 November 2026)

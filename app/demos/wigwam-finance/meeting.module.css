@@ -13,3 +13,17 @@
 @media(max-width:1000px){.privacyFlow{grid-template-columns:repeat(2,minmax(0,1fr))}.privacyFlow>div:nth-child(2)>svg{visibility:hidden}}@media(max-width:650px){.privacyFlow{grid-template-columns:1fr}.privacyFlow>div>svg{transform:rotate(90deg)}.privacyFlow>div:nth-child(2)>svg{visibility:visible}.privacyFlow>div:last-child{padding-right:26px}.mailHeading,.packCover{flex-direction:column}.packCover{padding:15px}.packBody{padding:12px}.packKpis strong,.previewEvidence .packKpis strong{font-size:14px}.packKpis>div{padding:7px}.packTable>div{font-size:11px}.packControls{grid-template-columns:1fr}}
 
 @media(max-width:760px){.comparison{grid-template-columns:1fr}}
+
+/* Two-workstream proposal: accessible estimates, case controls and responsive tables. */
+.quoteTable{overflow-x:auto;margin-top:14px;border:1px solid #d5e3dc;border-radius:9px}
+.quoteTable table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;min-width:520px}
+.quoteTable th,.quoteTable td{padding:12px 14px;border-bottom:1px solid #dce8df;vertical-align:top;overflow-wrap:anywhere}
+.quoteTable th{background:#e6f0eb;color:#244f45;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.quoteTable td:first-child{min-width:120px}.quoteTable tfoot td{font-weight:750;background:#174b45;color:#fff;border:0;font-size:16px}
+.quoteTable tbody tr:nth-child(even){background:#f6f9f7}
+.optionGrid{margin-bottom:14px}.option h2{margin:6px 0;font-size:22px}
+.editGrid input[type=checkbox]{width:16px;height:16px;accent-color:#176b62}.editGrid label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+.page button:disabled{opacity:.5;cursor:not-allowed}.metrics .metric strong{overflow-wrap:anywhere}
+.platformCard .mailForm textarea{width:100%;max-width:100%;font:inherit}
+.platformCard .mailForm input{width:100%;max-width:100%}
+@media(max-width:650px){.quoteTable table{font-size:12px}.quoteTable th,.quoteTable td{padding:9px}.metrics .metric strong{font-size:17px}.optionGrid .option h2{font-size:18px}}
