@@ -27,3 +27,5 @@
 .platformCard .mailForm textarea{width:100%;max-width:100%;font:inherit}
 .platformCard .mailForm input{width:100%;max-width:100%}
 @media(max-width:650px){.quoteTable table{font-size:12px}.quoteTable th,.quoteTable td{padding:9px}.metrics .metric strong{font-size:17px}.optionGrid .option h2{font-size:18px}}
+
+.roiInputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px;margin:16px 0}.roiInputs label{display:grid;gap:6px;color:#315e50;font-size:12px;font-weight:650}.roiInputs input{width:100%;min-width:0;border:1px solid #c8dacf;border-radius:6px;padding:8px 10px;background:white;color:#203b3b;font:inherit}.roiInputs input:focus-visible{outline:3px solid #76a799;outline-offset:2px}.section .metrics{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}.section .metric strong{font-size:clamp(18px,2.4vw,27px)}
