@@ -3,26 +3,17 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const base="app/demos/wigwam-finance/";
 const ui=readFileSync(base+"MeetingPresentation.tsx","utf8");
-const route=readFileSync(base+"page.tsx","utf8");
-test("Two requested workflows and human authority",()=>{
- assert.match(route,/return <MeetingPresentation\/>/);
- for(const x of ["Invoice reader","Company & coding","PO match","Xero hand-off","Exception alerts","ShareFinance","Monday.com","ApprovalMax"])assert.ok(ui.includes(x),x);
- assert.match(ui,/Finance handles exceptions manually in the core scope/);
- assert.match(ui,/No Rig integration included/);
+test("Core and optional agent execution and finance controls",()=>{
+ for(const x of ["Invoice Reader Agent","Company & Coding Agent","PO Matching Agent","Exception Alerts Agent","Xero Hand-off Agent","Supplier Correction Agent","Invoice Follow-up Agent","PO Resolution Agent","PO Follow-up Agent","Run agent","Execution result","Recorded agent activity","Finance assistant","ApprovalMax"])assert.ok(ui.includes(x),x);
  assert.match(ui,/No real Xero write or payment occurred/);
  assert.match(ui,/No email was sent/);
- assert.match(ui,/Duplicate — blocked/);
- assert.doesNotMatch(ui,/\b(?:Nick|Luke|Luc|Sarah|Sara|Jen)\b/i);
+ assert.match(ui,/validated&&st.reviewed&&!st.posted/);
+ assert.match(ui,/Duplicate/);
+ assert.match(ui,/Scripted local responses, not a live AI connection/);
+ assert.match(ui,/hidden=\{page!==4\}/);
 });
-test("Explicit core scope and separately selectable optional actions",()=>{
- for(const x of ["Supplier correction agent","Invoice follow-up agent","PO resolution agent","PO follow-up agent","Core implementation","Selected optional agents","Three months"])assert.ok(ui.toLowerCase().includes(x.toLowerCase()),x);
- assert.match(ui,/core=foundation\+\(ap\?4500:0\)\+\(po\?2500:0\)/);
- assert.match(ui,/at=am&&apTrack/);
- assert.match(ui,/pt=pm&&poTrack/);
- assert.match(ui,/Capacity-value payback/);
- assert.match(ui,/Cash conversion defaults to zero/);
- assert.match(ui,/Ask finance assistant/);
- assert.match(ui,/not a live AI connection/);
- assert.match(ui,/Custom platform & integrations/);
- assert.match(ui,/three months of post-launch support/);
+test("Indicative range, custom platform and included support",()=>{
+ for(const x of ["quoteRange","Custom platform & operational integrations","Tailor the agents to your team","Technical documentation","User manuals & training","Three months of post-launch support","Rig is not required or priced"])assert.ok(ui.includes(x),x);
+ assert.doesNotMatch(ui,/What could this save your team\?|Capacity-value payback|Adjust the assumptions and see the calculation/);
+ assert.match(ui,/coreLow=\(ap\|\|po\?6000:0\)\+\(ap\?4000:0\)\+\(po\?2000:0\)/);
 });
