@@ -15,10 +15,14 @@ test("Two requested workflows and human authority",()=>{
  assert.doesNotMatch(ui,/\b(?:Nick|Luke|Luc|Sarah|Sara|Jen)\b/i);
 });
 test("Explicit core scope and separately selectable optional actions",()=>{
- for(const x of ["Supplier correction agent","Invoice follow-up agent","PO resolution agent","PO follow-up agent","Core implementation","Selected optional agents","Two months"])assert.ok(ui.toLowerCase().includes(x.toLowerCase()),x);
- assert.match(ui,/core=foundation\+\(ap\?2000:0\)\+\(po\?900:0\)/);
+ for(const x of ["Supplier correction agent","Invoice follow-up agent","PO resolution agent","PO follow-up agent","Core implementation","Selected optional agents","Three months"])assert.ok(ui.toLowerCase().includes(x.toLowerCase()),x);
+ assert.match(ui,/core=foundation\+\(ap\?4500:0\)\+\(po\?2500:0\)/);
  assert.match(ui,/at=am&&apTrack/);
  assert.match(ui,/pt=pm&&poTrack/);
  assert.match(ui,/Capacity-value payback/);
  assert.match(ui,/Cash conversion defaults to zero/);
+ assert.match(ui,/Ask finance assistant/);
+ assert.match(ui,/not a live AI connection/);
+ assert.match(ui,/Custom platform & integrations/);
+ assert.match(ui,/three months of post-launch support/);
 });
