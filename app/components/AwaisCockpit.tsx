@@ -109,6 +109,8 @@ export default function AwaisCockpit({period,setPeriod,entity,setEntity,resolved
  function execute(c:Command,userText=c.label){
   if(busy)return;setBusy(true);setActive(c.agent);setPrompt("");setAnswer("");setHistory(old=>[...old,{role:"user",text:userText,agent:c.agent}]);
   const p=c.period||period,selected=scope(p,c.countries??comparison),v=totals(selected,reportingPeriod(p).months.filter(m=>selected.some(r=>r.month===m)).at(-1));
+  const resultCurrency=c.currency||currency;
+  const resultFmt=(n:number,k:Metric)=>ratio(k)?n.toFixed(1)+"%":new Intl.NumberFormat("en-US",{style:"currency",currency:resultCurrency,notation:"compact",maximumFractionDigits:2}).format(n*currencies[resultCurrency]);
   window.setTimeout(()=>{
    if(c.period)setPeriod(c.period);
    if(c.countries){setComparison(c.countries);setEntity("all");setCountry("all");}
@@ -117,16 +119,16 @@ export default function AwaisCockpit({period,setPeriod,entity,setEntity,resolved
    if(c.group){setGroup(c.group);setChartStyle(c.group==="month"?"trend":"bars");}
    setMode(c.mode||"overview");
    if(c.report)setReport(c.report);
-   let response=selected.length?c.label+": "+(c.metrics||["revenue","ebitda"]).map(k=>labels[k]+": "+fmt(v[k],k)).join(" · ")+".": "No records match the selected filters.";
-   if(c.note==="year"){const prior=totals(scope("2025-q3"),"Sep 2025"),now=totals(scope("q3"),"Sep 2026");response="Q3 2026 versus Q3 2025: revenue "+fmt(now.revenue,"revenue")+" vs "+fmt(prior.revenue,"revenue")+"; EBITDA "+fmt(now.ebitda,"ebitda")+" vs "+fmt(prior.ebitda,"ebitda")+". Current chart uses the selected reporting period."; }
+   let response=selected.length?c.label+": "+(c.metrics||["revenue","ebitda"]).map(k=>labels[k]+": "+resultFmt(v[k],k)).join(" · ")+".": "No records match the selected filters.";
+   if(c.note==="year"){const months=reportingPeriod(p).months,priorMonths=months.map(m=>m.replace("2026","2025")),priorRows=rows.filter(r=>priorMonths.includes(r.month)&&(c.countries?.length?c.countries.includes(r.country):comparison.length?comparison.includes(r.country):(entity==="all"||r.region===entity)&&(country==="all"||r.country===country))&&(division==="all"||r.division===division)&&(source==="all"||r.source===source));const prior=totals(priorRows,priorMonths.at(-1));response=months[0]?.includes("2026")?reportingPeriod(p).label+" versus the equivalent 2025 period: "+(c.metrics||["revenue","ebitda"]).map(k=>labels[k]+" "+resultFmt(v[k],k)+" vs "+resultFmt(prior[k],k)).join(" · ")+". The chart shows the selected period.":"The sample begins in 2025; no earlier comparison is available."; }
    if(c.note==="currency")response="Use the currency selector to convert every monetary result with fixed illustrative rates. This is not a live FX service.";
    if(c.mode==="controls")response=resolved?"The sample group reconciliation has been reviewed in the existing control workflow.":"Sample group reconciliation QA-17 remains open. Approval is blocked until the existing control is reviewed.";
    if(c.mode==="sources")response=selected.length+" illustrative allocated records; "+new Set(selected.map(r=>r.source)).size+" source types. Inspect the source table and download the selected records.";
    if(c.mode==="report")response=c.report+" prepared for "+reportingPeriod(p).label+". "+(selected.length?"Review the figures and controls before approval.":"No records match the current filters; adjust them before approval.");
    if(c.note==="schedule")response="Name your report, choose its metrics and frequency, then save a local demonstration schedule. No external jobs will be created.";
    if(c.note==="add")response="Added "+c.metrics?.map(k=>labels[k]).join(" and ")+" to the chart; calculated from the current selection.";
-   if(c.label==="Rank markets by EBITDA"||c.label==="Identify underperforming divisions") {const dimension=c.label.startsWith("Rank")?"country":"division";const metric=c.label.startsWith("Rank")?"ebitda":"variance";const rank=Array.from(new Set(selected.map(r=>r[dimension]))).map(name=>({name,value:totals(selected.filter(r=>r[dimension]===name),undefined)[metric]})).sort((a,b)=>metric==="ebitda"?b.value-a.value:a.value-b.value);response=rank.length?rank.slice(0,3).map(x=>x.name+": "+fmt(x.value,metric)).join(" · ")+". See the breakdown for details.":"No matching data."; }
-   if(c.countries?.length&&(!c.mode||c.mode==="overview")){const ms=c.metrics||["revenue","ebitda"];response=c.countries.map(name=>{const rr=selected.filter(r=>r.country===name),tt=totals(rr,reportingPeriod(p).months.filter(m=>rr.some(r=>r.month===m)).at(-1));return name+": "+ms.map(k=>labels[k]+" "+fmt(tt[k],k)).join(" · ");}).join("\n")+"\nThe dashboard now shows those markets using the selected period.";}
+   if(c.label==="Rank markets by EBITDA"||c.label==="Identify underperforming divisions") {const dimension=c.label.startsWith("Rank")?"country":"division";const metric=c.label.startsWith("Rank")?"ebitda":"variance";const rank=Array.from(new Set(selected.map(r=>r[dimension]))).map(name=>({name,value:totals(selected.filter(r=>r[dimension]===name),undefined)[metric]})).sort((a,b)=>metric==="ebitda"?b.value-a.value:a.value-b.value);response=rank.length?rank.slice(0,3).map(x=>x.name+": "+resultFmt(x.value,metric)).join(" · ")+". See the breakdown for details.":"No matching data."; }
+   if(c.countries?.length&&c.note!=="year"&&(!c.mode||c.mode==="overview")){const ms=c.metrics||["revenue","ebitda"];response=c.countries.map(name=>{const rr=selected.filter(r=>r.country===name),tt=totals(rr,reportingPeriod(p).months.filter(m=>rr.some(r=>r.month===m)).at(-1));return name+": "+ms.map(k=>labels[k]+" "+resultFmt(tt[k],k)).join(" · ");}).join("\n")+"\nThe dashboard now shows those markets using the selected period.";}
    if(c.note==="help")response="Start with a single board pack, using approved exports under an NDA. We validate the output against your existing report; finance retains approval. Only expand after you agree the results and measured benefits. No production changes are made by this demo.";
    if(c.note==="security")response="Your existing systems remain in place. In production, approved data access, limited permissions, client-approved processing and human review are required. No financial data is sent to an AI service in this demonstration.";
    if(c.note==="unsupported")response="I can help with guided financial reporting requests, not unrestricted questions. Try a period, country, metric, report or one of the prepared actions below. Nothing has been changed.";
@@ -144,7 +146,7 @@ export default function AwaisCockpit({period,setPeriod,entity,setEntity,resolved
   const countries=mentioned.length?(compare&&mentioned.length===1?Array.from(new Set([...oldCountries, ...mentioned])):mentioned):undefined;
   const year=v.match(/\b202[56]\b/)?.[0],quarter=v.match(/\bq([1-4])\b/)?.[1];
   const wanted=quarter?year==="2025"?"2025-q"+quarter:quarter==="3"?"q3":"2026-q"+quarter:year==="2025"?"fy2025":year==="2026"?"ytd2026":undefined;
-  const p=wanted&&reportingPeriods.some(x=>x.id===wanted)?wanted:undefined;
+  const monthNames=["january","february","march","april","may","june","july","august","september","october","november","december"];const monthNumber=monthNames.findIndex(name=>v.includes(name));const monthId=monthNumber>=0&&year?(year==="2026"&&monthNumber===9?"oct":year+"-"+String(monthNumber+1).padStart(2,"0")):undefined;const candidate=monthId||wanted;const p=candidate&&reportingPeriods.some(x=>x.id===candidate)?candidate:undefined;
   const currencyMatch=/\b(usd|eur|aed)\b/.exec(v)?.[1].toUpperCase() as Currency|undefined;
   const group:Group= countries?.length&&countries.length>1||/by (country|market)|rank.*market/.test(v)?"country":/by (business|division|product)/.test(v)?"division":/by source/.test(v)?"source":/by region/.test(v)?"region":"month";
   if(/start|pilot|implementation|onboard|support/.test(v)){execute({label:q,agent:"Workflow Operator",note:"help",mode:"controls"},q);return;}
@@ -155,7 +157,7 @@ export default function AwaisCockpit({period,setPeriod,entity,setEntity,resolved
   }
   if(/validat|reconcil|exception|source coverage|trace|approval/.test(v)){execute({...(/source|trace/.test(v)?commands[24]:/approval/.test(v)?commands[28]:commands[20]),countries,period:p},q);return;}
   if(/actual.*budget|budget.*actual/.test(v)){execute({...commands[5],countries,period:p},q);return;}
-  if(/last year|previous year|year on year/.test(v)){const current=reportingPeriod(period).months[0]?.includes("2025");if(!current){execute({...commands[4],period:"q3",countries},q);return;}}
+  if(/last year|previous year|year on year/.test(v)){execute({...commands[4],period:p||period,countries,metrics:found.length?found:metrics},q);return;}
   if(found.length||countries?.length||p||currencyMatch||/show.*performance|financial performance/.test(v)){
    execute({label:q,agent:"Finance Analyst",metrics:found.length?found:metrics,group,period:p,countries,currency:currencyMatch,note:/add|include/.test(v)?"add":undefined},q);return;
   }
