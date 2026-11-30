@@ -21,9 +21,14 @@ const seeds: Array<{key:Exclude<Entity,"all">;revenue:number;cost:number;opex:nu
 export const records: FinanceRecord[] = seeds.flatMap(s => months.map((month,monthIndex) => {
   // May 2026 anchors the original ledger amounts and source references.
   const i=monthIndex-months.indexOf("May 2026");
-  const factor = 1 + i*.018 - (month.startsWith("Sep")?.069:0) + (month.startsWith("Oct")?.026:0) + s.index*.006;
+  // Fictional seasonality and operational fluctuations; May 2026 stays the reference month.
+  const season = [.035,-.065,.025,.075,-.025,.055,-.035,.095,-.08,.055,-.015,.09][monthIndex%12];
+  const shock=i===0?0:season+.025*Math.sin(i*1.7+s.index*.8);
+  const factor = 1 + i*.018 - (month.startsWith("Sep")?.039:0) + (month.startsWith("Oct")?.026:0) + s.index*.006 + shock;
+  const costShock=i===0?0:shock*.68+.023*Math.sin(i*1.2+s.index);
+  const opexShock=i===0?0:.045*Math.cos(i*1.4+s.index)+shock*.22;
   const revenue=Math.round(s.revenue*factor/1000)*1000;
-  return {id:`GL-${s.index+1}${i+101}`,month,entity:s.key,revenue,budget:Math.round(s.revenue*(1.035+i*.016)/1000)*1000,cost:Math.round(s.cost*(1+i*.012+(i===4?.021:0))/1000)*1000,opex:Math.round(s.opex*(1+i*.014)/1000)*1000,cash:Math.round(s.cash*(1+i*.01)/1000)*1000,source:i%2===0?"ERP / General ledger":"Excel / Finance planning",loadedAt:"2026-11-19 08:01 UTC",quality:(s.index===1&&i===4)?"review":"passed"};
+  return {id:`GL-${s.index+1}${i+101}`,month,entity:s.key,revenue,budget:Math.round(s.revenue*(1.035+i*.016+(i===0?0:season*.28))/1000)*1000,cost:Math.round(s.cost*(1+i*.012+(i===4?.021:0)+costShock)/1000)*1000,opex:Math.round(s.opex*(1+i*.014+opexShock)/1000)*1000,cash:Math.round(s.cash*(1+i*.01+(i===0?0:.04*Math.sin(i*.9+s.index)))/1000)*1000,source:i%2===0?"ERP / General ledger":"Excel / Finance planning",loadedAt:"2026-11-19 08:01 UTC",quality:(s.index===1&&i===4)?"review":"passed"};
 }));
 export type Metrics = {revenue:number;budget:number;variance:number;cost:number;opex:number;ebitda:number;margin:number;cash:number;items:number};
 export function summarize(input: FinanceRecord[]): Metrics {
