@@ -66,6 +66,18 @@ with sync_playwright() as p:
   expect(cockpit.get_by_role('button',name='Approve selected snapshot',exact=True)).to_be_enabled()
   cockpit.get_by_role('button',name='Approve selected snapshot',exact=True).click()
   expect(cockpit.get_by_role('button',name='Approved snapshot',exact=True)).to_be_disabled()
+  original_results=cockpit.locator('.docTable').first.inner_text()
+  original_summary=cockpit.locator('.docNarrative').first.inner_text()
+  cockpit.get_by_label('Report start month',exact=True).select_option('Jan 2026')
+  cockpit.get_by_label('Report end month',exact=True).select_option('Mar 2026')
+  expect(cockpit.locator('.docMeta')).to_contain_text('Jan 2026 – Mar 2026')
+  assert cockpit.locator('.docTable').first.inner_text()!=original_results
+  assert cockpit.locator('.docNarrative').first.inner_text()!=original_summary
+  expect(cockpit.locator('.docNarrative').first).to_contain_text('Jan 2026 – Mar 2026')
+  expect(cockpit.get_by_role('button',name='Approve selected snapshot',exact=True)).to_be_enabled()
+  cockpit.get_by_label('Management conclusion',exact=True).uncheck()
+  expect(cockpit.locator('.docNarrative').get_by_role('heading',name='Management conclusion',exact=True)).to_have_count(0)
+  cockpit.get_by_label('Management conclusion',exact=True).check()
   cockpit.get_by_label('Document title',exact=True).fill('Board performance review')
   expect(cockpit.locator('.reportDoc h1')).to_have_text('Board performance review')
   expect(cockpit.get_by_role('button',name='Approve selected snapshot',exact=True)).to_be_enabled()
@@ -84,6 +96,8 @@ with sync_playwright() as p:
   expect(document.locator('.reportDoc h1')).to_have_text('Board performance review')
   expect(document.get_by_role('img',name='Report chart EBITDA margin',exact=True)).to_be_visible()
   expect(document.locator('.docCover')).to_have_count(0)
+  expect(document.locator('.docHeader')).to_contain_text('Jan 2026 – Mar 2026')
+  expect(document.locator('.docNarrative').first).to_contain_text('Jan 2026 – Mar 2026')
   if width==1440: document.pdf(path='qa-evidence/awais-custom-report.pdf',format='A4',print_background=True)
   document.close()
 
