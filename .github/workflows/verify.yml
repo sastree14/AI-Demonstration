@@ -41,6 +41,8 @@ jobs:
           source "$RUNNER_TEMP/presentation-tests/bin/activate"
           pip install playwright==1.56.0
           python -m http.server 8659 --directory out > "$RUNNER_TEMP/preview.log" 2>&1 &
+          python tests/presentation_smoke.py http://localhost:8659/ --awais-only
+          echo 'Awais desktop and mobile smoke checks passed.'
           python tests/presentation_smoke.py http://localhost:8659/
       - uses: actions/upload-artifact@v4
         if: always()
