@@ -6,7 +6,7 @@ import {reportingPeriod,reportingPeriods,months as availableMonths} from "@/lib/
 import PeriodOptions from "./PeriodOptions";
 import styles from "./AwaisCockpit.module.css";
 import DataQualityCenter from "./DataQualityCenter";
-import {qualitySummary,runQuality,inspectQuality,type QualityState} from "@/lib/dataQuality";
+import {qualitySummary,runQuality,type QualityState} from "@/lib/dataQuality";
 import ProfessionalReport,{defaultReportConfig,type ReportConfig} from "./ProfessionalReport";
 
 type Region=Exclude<Entity,"all">;
