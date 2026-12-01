@@ -1,19 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const base="app/demos/wigwam-finance/";
-const ui=readFileSync(base+"MeetingPresentation.tsx","utf8");
-test("Core and optional agent execution and finance controls",()=>{
- for(const x of ["Invoice Reader Agent","Company & Coding Agent","PO Matching Agent","Exception Alerts Agent","Xero Hand-off Agent","Supplier Correction Agent","Invoice Follow-up Agent","PO Resolution Agent","PO Follow-up Agent","Run agent","Execution result","Recorded agent activity","Finance assistant","ApprovalMax"])assert.ok(ui.includes(x),x);
- assert.match(ui,/No real Xero write or payment occurred/);
- assert.match(ui,/No email was sent/);
- assert.match(ui,/validated&&st.reviewed&&!st.posted/);
- assert.match(ui,/Duplicate/);
- assert.match(ui,/Scripted local responses, not a live AI connection/);
+const ui=readFileSync("app/demos/wigwam-finance/MeetingPresentation.tsx","utf8");
+test("Two independent evidence comparisons and restricted corrections",()=>{
+ for(const x of ["Invoice Processing Agent","Invoice Validation & Control Agent · Hubdoc","Invoice Validation & Control Agent · Xero","PO Matching Agent","Exception Alerts Agent","PDF → SharePoint → Power Automate → Hubdoc → Xero","Actual Xero invoice → Monday.com PO","Simulate manual correction in Hubdoc","Approve & simulate Xero correction","Locked record","No email was sent","No supplier action justified","Scripted local responses","ApprovalMax"])assert.ok(ui.includes(x),x);
+ assert.match(ui,/comparisons\(st.pdf,st.hubdoc\):comparisons\(st.hubdoc,st.xero\)/);
+ assert.match(ui,/st.published&&passed\("hubdoc"\)/);
+ assert.match(ui,/withMail&&external/);
+ assert.match(ui,/withMail&&withFollow&&st.sent/);
+ assert.match(ui,/x=st.xero,found=/);
  assert.match(ui,/hidden=\{page!==4\}/);
 });
-test("Indicative range, custom platform and included support",()=>{
- for(const x of ["quoteRange","Custom platform & operational integrations","Tailor the agents to your team","Technical documentation","User manuals & training","Three months of post-launch support","Rig is not required or priced"])assert.ok(ui.includes(x),x);
- assert.doesNotMatch(ui,/What could this save your team\?|Capacity-value payback|Adjust the assumptions and see the calculation/);
+test("Calibration, bespoke delivery and commercial boundaries",()=>{
+ for(const x of ["1,000 historical invoices","held-out evaluation set","shadow mode","finance sign-off","Three months of post-launch support","quoteRange","Rig is not required or priced","Both workflows + all action agents"])assert.ok(ui.includes(x),x);
+ assert.doesNotMatch(ui,/What could this save your team\?|Capacity-value payback/);
  assert.match(ui,/coreLow=\(ap\|\|po\?6000:0\)\+\(ap\?4000:0\)\+\(po\?2000:0\)/);
 });
