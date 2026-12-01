@@ -155,6 +155,10 @@ with sync_playwright() as p:
   page.get_by_role('button',name='Approve sample draft').click()
   expect(page.get_by_role('button',name='Approved in demo',exact=True)).to_be_disabled()
   page.screenshot(path=f'qa-evidence/finance-t1-{width}.png')
+  if '--awais-only' in sys.argv:
+   assert not errors, errors
+   page.close()
+   continue
   page.get_by_role('button',name='Explore detailed system capabilities',exact=False).click()
   assert page.get_by_label('Simulate user role').input_value()=='cfo'
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), page.locator('body *').evaluate_all('(els) => els.filter(el => el.getBoundingClientRect().right > innerWidth + 1).slice(0,15).map(el=>[el.tagName,el.className,el.getBoundingClientRect().right])')
