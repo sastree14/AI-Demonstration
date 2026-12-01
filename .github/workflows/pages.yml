@@ -39,6 +39,15 @@ jobs:
         env:
           GITHUB_PAGES: "true"
         run: npm run build
+      - name: Verify withdrawn client presentation is not in the Pages export
+        run: |
+          set -euo pipefail
+          test -f out/demos/wigwam-finance/index.html
+          grep -q 'Preview unavailable' out/demos/wigwam-finance/index.html
+          if grep -R -I -l -F -e 'Wigwam Finance Operations' -e 'WIGWAM / ACCOUNTS PAYABLE' -e 'Two financial workflows. One controlled solution.' -e 'INV-1043' out/; then
+            echo 'Private client presentation found in public export'
+            exit 1
+          fi
       - name: Upload Pages site
         uses: actions/upload-pages-artifact@v4
         with:
