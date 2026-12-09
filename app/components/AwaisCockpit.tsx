@@ -21,7 +21,7 @@ const agentNames=["Executive Coordinator","Finance Analyst","Data Quality Analys
 const agentRoles:Record<string,string>={"Executive Coordinator":"Helps you find the right information, prioritise actions and coordinate reporting.","Finance Analyst":"Explores revenue, costs, margins, budgets and comparisons; updates your charts.","Data Quality Analyst":"Shows source evidence, checks and reconciliation exceptions.","Board Pack Editor":"Prepares daily briefs, management reports and board packs for review.","Workflow Operator":"Configures recurring reporting and explains how to start safely."};
 type AIDraft={title:string;subtitle:string;metrics:Metric[];chartMetrics:Metric[];sections:string[];commentary:string};
 type Phase={label:string;status:"running"|"done"|"error"};
-type LiveProposal={draft?:AIDraft;period:string;entity:Entity;countries:string[];division:string;source:string;currency:Currency;metrics:Metric[];group:Group;mode:Mode;report:string};
+type LiveProposal={draft?:AIDraft;from?:string;to?:string;period:string;entity:Entity;countries:string[];division:string;source:string;currency:Currency;metrics:Metric[];group:Group;mode:Mode;report:string};
 type ChatMessage={role:"user"|"agent";text:string;agent:string};
 type Command={countries?:string[];currency?:Currency;label:string;agent:string;metrics?:Metric[];group?:Group;mode?:Mode;report?:string;note?:string;period?:string;};
 const commands:Command[]=[
@@ -119,7 +119,7 @@ export default function AwaisCockpit({period,setPeriod,entity,setEntity,resolved
   setHistory(old=>[...old,{role:"user",text:question,agent:chosen}]);
   const abort=new AbortController();requestAbort.current=abort;
   try{
-   const res=await fetch("/api/finance-agent",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessCode.trim()},body:JSON.stringify({question,agent:chosen,resolved,scope:{period,entity,countries:comparison.length?comparison:country==="all"?[]:[country],division,source,currency},ui:{mode,metrics,focusedMetric:metrics.includes(focus)?focus:metrics[0],group,chartStyle,report:{title:reportConfig.title||reportName,notes:activeAiDraft?.commentary||reportConfig.notes,metrics:reportConfig.metrics||reportKeys,chartMetrics:reportConfig.chartMetrics,dimension:reportConfig.dimension,sections:["cover","contents","summary","table","charts","analysis","controls","appendix"].filter(k=>reportConfig[k as keyof ReportConfig]===true)}},history:history.filter(m=>m.agent===chosen).slice(-6).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}))}),signal:AbortSignal.any([abort.signal,AbortSignal.timeout(60000)])});
+   const res=await fetch("/api/finance-agent",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessCode.trim()},body:JSON.stringify({question,agent:chosen,resolved,scope:{period,...(mode==="report"?{from:reportFrom,to:reportTo}:{}),entity,countries:comparison.length?comparison:country==="all"?[]:[country],division,source,currency},ui:{mode,metrics,focusedMetric:metrics.includes(focus)?focus:metrics[0],group,chartStyle,report:{title:reportConfig.title||reportName,notes:activeAiDraft?.commentary||reportConfig.notes,metrics:reportConfig.metrics||reportKeys,chartMetrics:reportConfig.chartMetrics,dimension:reportConfig.dimension,sections:["cover","contents","summary","table","charts","analysis","controls","appendix"].filter(k=>reportConfig[k as keyof ReportConfig]===true)}},history:history.filter(m=>m.agent===chosen).slice(-6).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}))}),signal:AbortSignal.any([abort.signal,AbortSignal.timeout(60000)])});
    if(!res.ok){const error=await res.json().catch(()=>({}));throw new Error(error.error||"Live AI is not available on this deployment.");}
    if(!res.body)throw new Error("Missing live response stream.");
    const reader=res.body.getReader(),decoder=new TextDecoder();let buffer="",finished=false;
@@ -153,7 +153,7 @@ export default function AwaisCockpit({period,setPeriod,entity,setEntity,resolved
    setReport(p.report);
    if(p.draft){
     const d=p.draft,ms=Array.isArray(d.metrics)?d.metrics.filter(k=>keys.includes(k)):p.metrics,charts=Array.isArray(d.chartMetrics)?d.chartMetrics.filter(k=>keys.includes(k)):p.metrics;
-    const months=reportingPeriod(p.period).months;
+    const months=p.from&&p.to&&availableMonths.includes(p.from)&&availableMonths.includes(p.to)&&availableMonths.indexOf(p.from)<=availableMonths.indexOf(p.to)?availableMonths.slice(availableMonths.indexOf(p.from),availableMonths.indexOf(p.to)+1):reportingPeriod(p.period).months;
     const config={...defaultReportConfig,title:String(d.title||"Financial report").slice(0,100),subtitle:String(d.subtitle||defaultReportConfig.subtitle).slice(0,150),metrics:ms,chartMetrics:charts,dimension:p.group,chartStyle:p.group==="month"?"trend" as const:"bars" as const,from:months[0],to:months.at(-1)!};
     const sections=Array.isArray(d.sections)?d.sections:[];
     for(const k of ["cover","contents","summary","table","charts","analysis","controls","appendix"] as const)config[k]=k==="controls"||sections.includes(k);
