@@ -125,9 +125,10 @@ export default function AwaisCockpit({period,setPeriod,entity,setEntity,resolved
   if(!reportingPeriods.some(x=>x.id===p.period)||!Object.hasOwn(entityLabels,p.entity)||!Object.hasOwn(currencies,p.currency)||!Array.isArray(p.metrics)||!p.metrics.length||!p.metrics.every(k=>keys.includes(k))||!Object.hasOwn(groupLabels,p.group)||!["overview","report","controls","sources"].includes(p.mode)||!Array.isArray(p.countries)) {setAnswer("Invalid proposed configuration. No changes were applied.");setLiveProposal(null);return;}
   const allowed=p.entity==="all"?Object.values(markets).flat():markets[p.entity];
   const countries=p.countries.filter(x=>allowed.includes(x));
+  if(countries.length!==p.countries.length){setAnswer("The proposed countries do not match the selected region. Ask the agent to revise the view.");setLiveProposal(null);return;}
   setPeriod(p.period);setEntity(p.entity);setCountry(countries.length===1?countries[0]:"all");setComparison(countries.length>1?countries:[]);setDivision(divisions.includes(p.division)?p.division:"all");setSource(sources.includes(p.source)?p.source:"all");setCurrency(p.currency);setMetrics(p.metrics);setGroup(p.group);setChartStyle(p.group==="month"?"trend":"bars");setMode(p.mode);
   if(p.mode==="report"){setReport(p.report);setReportConfig(defaultReportConfig);}
-  setApprovedKey("");setLiveProposal(null);setAnswer("View applied. Financial records and approval status have not been changed.");
+  setApprovedKey("");setLiveProposal(null);setAnswer("View applied. Financial records are unchanged; any previous report approval must be reviewed again.");
   setLog(old=>["User confirmed agent view",...old].slice(0,12));
  }
  function execute(c:Command,userText=c.label){
