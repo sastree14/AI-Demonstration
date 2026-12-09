@@ -28,3 +28,21 @@
 .reportingLegend.reportingLegend p{font-size:14px;line-height:1.5;color:inherit}
 @media(max-width:850px){.presentationTabs.presentationTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.presentationTabs.presentationTabs button{font-size:16px;min-height:76px}}
 @media(max-width:680px){.manualCell.manualCell,.futureCell.futureCell{padding:13px}.compareRow.compareRow>strong,.manualCell.manualCell p,.futureCell.futureCell p{font-size:14px}.compareHeaders.compareHeaders h2{font-size:18px}}
+
+.presentationTabs.presentationTabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.aiCapabilityIntro{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.aiCapabilityIntro>div{background:#e8f0fc;border:1px solid #c1d3eb;border-radius:12px;padding:24px;color:#294e78}
+.aiCapabilityIntro>div:nth-child(2){background:#f1f5f9;border-color:#d4dfeb}
+.aiCapabilityIntro small,.aiCapabilityGrid article>small{font-size:11px;font-weight:750;letter-spacing:.07em;color:#52779d}
+.aiCapabilityIntro h2{font-size:23px;margin:10px 0;line-height:1.3}
+.aiCapabilityIntro p,.aiCapabilityGrid p,.aiRoadmap>p{font-size:15px;line-height:1.6;margin:0;color:#435b73}
+.aiSectionTitle,.aiRoadmap h2{font-size:23px;color:#203e5c;margin:24px 0 15px}
+.aiCapabilityGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.aiCapabilityGrid article{border:1px solid #d5e0ec;border-radius:12px;background:white;padding:20px;display:flex;flex-direction:column;gap:10px}
+.aiCapabilityGrid h3{font-size:17px;line-height:1.35;color:#294e78;margin:0}
+.aiCapabilityGrid blockquote{margin:auto 0 0;padding:13px;border-left:3px solid #80a4ce;background:#eef3f9;border-radius:0 6px 6px 0;font-size:14px;color:#315d93;line-height:1.45}
+.aiRoadmap{margin-top:24px;padding:20px;border:1px solid #dce5ed;border-radius:12px;background:#f6f8fb}
+.aiRoadmap h2{margin-top:0}.aiRoadmap .aiCapabilityGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.aiRoadmap>p{margin-top:16px}
+.aiCapabilityFooter{display:flex;justify-content:center;margin:24px 0}
+@media(max-width:850px){.presentationTabs.presentationTabs{grid-template-columns:repeat(3,minmax(0,1fr))}.aiCapabilityGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.presentationTabs.presentationTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.aiCapabilityIntro,.aiCapabilityGrid,.aiRoadmap .aiCapabilityGrid{grid-template-columns:1fr}}
