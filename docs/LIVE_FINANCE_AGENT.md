@@ -5,7 +5,7 @@ This branch is a private Next.js runtime preview, not a GitHub Pages deployment.
 ## Configure locally or on a protected Vercel preview
 
 - Node.js 22; npm install; npm run typecheck; npm run build; npm run dev.
-- Set `AI_GATEWAY_MODEL` to an exact tool-capable model ID from https://ai-gateway.vercel.sh/v1/models.
+- Set `AI_GATEWAY_MODEL` to an exact tool-capable model ID from https://ai-gateway.vercel.sh/v1/models. Initial candidate verified in the catalog: `openai/gpt-5.4-mini` (tool-use, reasoning and structured output; recheck when deploying).
 - Set `AI_GATEWAY_API_KEY` privately for local development; Vercel can supply `VERCEL_OIDC_TOKEN`.
 - Set `FINANCE_DEMO_ACCESS_CODE` to a strong random secret of at least 16 characters, via environment variables only. Never commit secrets.
 - Use Vercel Deployment Protection, configure a project/key spending limit and rate limiting before sharing. Do not expose other client demos.
