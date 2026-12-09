@@ -11,9 +11,10 @@ const en=(values:readonly string[])=>({type:"string",enum:values});
 const groups=["month","country","division"] as const;
 const metricList=(x:unknown)=>Array.isArray(x)?Array.from(new Set(x.filter((m):m is Metric=>metrics.includes(m as Metric)))).slice(0,6):[];
 const tool=(name:string,description:string,properties:Obj,required:string[]=[])=>({type:"function",function:{name,description,parameters:{type:"object",properties,required,additionalProperties:false}}});
-export async function GET(){return Response.json({enabled:process.env.FINANCE_DEMO_LIVE_ENABLED==="true"&&!!process.env.FINANCE_DEMO_ACCESS_CODE&&!!(process.env.VERCEL_OIDC_TOKEN||(!process.env.VERCEL&&process.env.AI_GATEWAY_API_KEY))},{headers:{"Cache-Control":"no-store"}})}
+function gatewayToken(req:Request){return process.env.VERCEL?req.headers.get("x-vercel-oidc-token"):process.env.VERCEL_OIDC_TOKEN||process.env.AI_GATEWAY_API_KEY;}
+export async function GET(req:Request){return Response.json({enabled:process.env.FINANCE_DEMO_LIVE_ENABLED==="true"&&(process.env.FINANCE_DEMO_ACCESS_CODE?.length??0)>=16&&!!gatewayToken(req)},{headers:{"Cache-Control":"no-store"}})}
 export async function POST(req:Request){
- const secret=process.env.FINANCE_DEMO_ACCESS_CODE,token=process.env.VERCEL_OIDC_TOKEN||(!process.env.VERCEL?process.env.AI_GATEWAY_API_KEY:undefined),model="openai/gpt-5.4-mini";
+ const secret=process.env.FINANCE_DEMO_ACCESS_CODE,token=gatewayToken(req),model="openai/gpt-5.4-mini";
  if(!secret||secret.length<16||!token||process.env.FINANCE_DEMO_LIVE_ENABLED!=="true")return Response.json({error:"Live AI is not enabled. The owner must configure access and the API budget first."},{status:503});
  const supplied=req.headers.get("authorization")?.replace(/^Bearer /,"")||"",a=Buffer.from(supplied),b=Buffer.from(secret);
  if(a.length!==b.length||!timingSafeEqual(a,b))return Response.json({error:"Invalid preview access code."},{status:401});
