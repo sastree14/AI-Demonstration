@@ -15,7 +15,9 @@
     "lucide-react": "^0.468.0",
     "mammoth": "1.13.0",
     "pdfjs-dist": "6.5.438",
-    "jspdf": "^3.0.4"
+    "jspdf": "^3.0.4",
+    "read-excel-file": "9.3.25",
+    "react-markdown": "^10.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
