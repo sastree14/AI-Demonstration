@@ -11,3 +11,66 @@
 .tabs.tabs button{font-size:16px;line-height:1.3;min-height:56px;font-weight:700}
 @media(max-width:1050px){.sourceStats.sourceStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.sourceStats.sourceStats span{min-height:90px;padding:13px}.tabs.tabs button{font-size:13px;min-height:52px}}
+
+
+/* Conversational finance assistant: compact and wide layouts preserve the workspace. */
+.layout.layoutExpanded{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.assistant.assistantExpanded{padding:21px}
+.assistant.assistant{padding:17px;border-radius:15px;background:#f1f5fa;max-height:calc(100vh - 28px);scrollbar-width:thin}
+.assistant>header{position:sticky;top:0;z-index:4;background:#f1f5fa;padding:4px 0 12px;margin:0 0 8px;align-items:center;border-bottom:1px solid #d5e0ed}
+.assistantIcon{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:11px;background:#e1eaf7;color:#315d93}
+.assistantTitle{flex:1;min-width:0}.assistantTitle h3{font-size:18px;line-height:1.3}
+.assistantTitle small{display:flex;align-items:center;gap:6px}
+.online,.offline{display:inline-block;width:7px;height:7px;border-radius:100%;background:#27935a}.offline{background:#9eabb9}
+.expandButton{display:flex;align-items:center;gap:6px;min-height:37px;padding:8px 10px;border:1px solid #c8d6e6;border-radius:8px;background:#fff;color:#315d93;font-size:12px!important;font-weight:650!important}
+.accessPanel{margin:8px 0 12px}.accessVerified{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#28734b;background:#e7f2eb;padding:9px 10px;border-radius:8px}
+.textButton{border:0;background:transparent;color:#315d93;font-size:11px!important;text-decoration:underline;margin-left:auto}
+.chat.chat{max-height:360px;min-height:110px;gap:12px;padding:5px 2px 12px;scrollbar-width:thin}
+.assistantExpanded .chat.chat{max-height:560px}
+.assistantBubble.assistantBubble,.userBubble.userBubble{padding:15px;font-size:14px;line-height:1.65;border-radius:12px;box-shadow:0 1px 3px #18355306}
+.assistantExpanded .assistantBubble,.assistantExpanded .userBubble{font-size:15px;padding:18px}
+.assistantBubble>strong,.userBubble>strong{font-size:10px;letter-spacing:.065em;margin:0 0 8px}
+.markdown{min-width:0;overflow-wrap:anywhere;line-height:1.65;color:#233c55}
+.markdown p{margin:0 0 10px;white-space:normal!important}
+.markdown p:last-child{margin-bottom:0}
+.markdown h1,.markdown h2,.markdown h3,.markdown h4,.markdown h5,.markdown h6{font-family:inherit;color:#204b77;font-size:15px;line-height:1.35;margin:16px 0 8px;font-weight:750}
+.markdown h1:first-child,.markdown h2:first-child,.markdown h3:first-child{margin-top:0}
+.assistantExpanded .markdown h1,.assistantExpanded .markdown h2,.assistantExpanded .markdown h3{font-size:18px}
+.markdown strong{display:inline;color:#1c3e60;font-size:inherit;letter-spacing:normal;text-transform:none;font-weight:750;margin:0}
+.markdown ol,.markdown ul{margin:7px 0 13px;padding-left:22px}
+.markdown li{padding-left:3px;margin:4px 0}.markdown li::marker{color:#315d93;font-weight:650}
+.markdown blockquote{margin:10px 0;padding:7px 12px;background:#edf3fa;border-left:3px solid #8aaccf}
+.markdown hr{border:0;border-top:1px solid #d7e2ee;margin:15px 0}
+.markdown code{white-space:pre-wrap;background:#edf2f7;padding:2px 4px;border-radius:4px}
+.working{display:flex;align-items:center;gap:9px}
+.phases.phases{border:1px solid #cddbe7;background:white;padding:13px;border-radius:12px;margin:12px 0 10px}
+.traceHeader{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:none;border:0;padding:2px 0 10px;color:#315d93}
+.traceHeader strong{display:block;color:#203d59;font-size:14px;line-height:1.4}
+.traceHeader small{display:block;color:#64788d;font-size:11px;margin-top:3px}
+.timeline{display:flex;flex-direction:column;gap:0}
+.timelineItem{position:relative;display:grid;grid-template-columns:29px minmax(0,1fr);gap:10px;min-height:68px;padding-bottom:12px}
+.timelineItem:not(:last-child)::after{content:"";position:absolute;left:13px;top:29px;bottom:0;width:2px;background:#d7e3ef}
+.timelineItem.timelineDone:not(:last-child)::after{background:#68b68a}
+.timelineNode{z-index:1;display:grid;place-items:center;height:28px;width:28px;border-radius:50%;background:#e8f0fa;color:#315d93}
+.timelineDone .timelineNode{color:#20824c;background:#e1f3e7}
+.timelineError .timelineNode{color:#ae4039;background:#fce8e7}
+.timelineContent{padding:8px 10px;background:#f4f7fb;border:1px solid #dbe5ef;border-radius:9px;min-width:0}
+.timelineDone .timelineContent{border-color:#c5e1ce;background:#f0f8f2}
+.timelineError .timelineContent{border-color:#e9c5c1;background:#fff2f0}
+.timelineRunning .timelineContent{border-color:#aac3e1;background:#ecf3fc}
+.timelineTitle{display:flex;flex-direction:column;gap:3px}
+.timelineTitle small{font-size:9px;font-weight:700;letter-spacing:.05em;color:#617b90}
+.timelineTitle strong{font-size:13px;line-height:1.35;color:#244660}
+.timelineStatus{display:block;margin-top:5px;font-size:11px;color:#58738a}
+.timelineDone .timelineStatus{color:#25804b}.timelineError .timelineStatus{color:#a84442}
+.indeterminate{height:4px;background:#d9e6f4;border-radius:4px;overflow:hidden;margin-top:8px}
+.indeterminate i{display:block;height:100%;width:35%;background:#5394c6;border-radius:4px;animation:indeterminate 1.8s ease-in-out infinite}
+@keyframes indeterminate{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+.assistant form{border-top:1px solid #cfdeed;padding-top:12px}
+.assistant textarea{min-height:95px;font-size:14px}.assistantExpanded textarea{min-height:120px}
+.reportActions{display:flex;gap:8px;flex-wrap:wrap}
+.paper .markdown{font:inherit;color:inherit}.paper .markdown h3{font-family:Georgia,serif}
+@media(min-width:1051px){.layout.layout{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr)}.layout.layoutExpanded{grid-template-columns:minmax(0,1fr) minmax(430px,1.1fr)}}
+@media(min-width:761px) and (max-width:1050px){.layout.layoutExpanded{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+@media(max-width:760px){.assistant.assistant{max-height:none;overflow:visible}.assistant>header{position:static}.assistantExpanded .chat.chat{max-height:680px}.assistantExpanded.assistant{padding:16px}.expandButton span{display:none}}
+@media(prefers-reduced-motion:reduce){.indeterminate i{animation:none;width:100%;opacity:.5}}
