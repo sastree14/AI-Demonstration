@@ -1,6 +1,6 @@
 import {timingSafeEqual} from "node:crypto";
 import {rows,totals,markets,divisions,sources,labels,currencies,type Metric} from "@/lib/financeCockpitData";
-import {reportingPeriods} from "@/lib/reportingPeriods";
+import {reportingPeriods,months as availableMonths} from "@/lib/reportingPeriods";
 
 export const runtime="nodejs";
 export const maxDuration=60;
@@ -12,21 +12,25 @@ const periods=reportingPeriods.map(p=>p.id);
 const templates=["Executive financial report","CFO daily brief","Q3 board pack","Monthly management report","Income statement","Executive commentary","Recurring reporting template"];
 const agents=["Executive Coordinator","Finance Analyst","Data Quality Analyst","Board Pack Editor","Workflow Operator"];
 type Obj=Record<string,unknown>;
-type Scope={period:string;entity:string;countries:string[];division:string;source:string;currency:keyof typeof currencies};
+type Scope={period:string;from?:string;to?:string;entity:string;countries:string[];division:string;source:string;currency:keyof typeof currencies};
 type Message={role:string;content?:string|null;tool_calls?:{id:string;type:string;function:{name:string;arguments:string}}[];tool_call_id?:string};
 const obj=(x:unknown):Obj=>x&&typeof x==="object"&&!Array.isArray(x)?x as Obj:{};
 const pick=(x:unknown,allowed:readonly string[],fallback:string)=>typeof x==="string"&&allowed.includes(x)?x:fallback;
 const list=(x:unknown,allowed:readonly string[],max=20)=>Array.isArray(x)?[...new Set(x.filter((v):v is string=>typeof v==="string"&&allowed.includes(v)))].slice(0,max):[];
 const str=(x:unknown,max:number)=>typeof x==="string"?x.slice(0,max):"";
 const enumProp=(values:readonly string[])=>({type:"string",enum:values});
-const scopeProps={period:enumProp(periods),entity:enumProp(regions),countries:{type:"array",items:enumProp(countryNames),maxItems:20},division:enumProp(["all",...divisions]),source:enumProp(["all",...sources]),currency:enumProp(Object.keys(currencies))};
+const scopeProps={period:enumProp(periods),from:enumProp(availableMonths),to:enumProp(availableMonths),entity:enumProp(regions),countries:{type:"array",items:enumProp(countryNames),maxItems:20},division:enumProp(["all",...divisions]),source:enumProp(["all",...sources]),currency:enumProp(Object.keys(currencies))};
 function scopeOf(a:Obj,base:Scope):Scope {
  const entity=pick(a.entity,regions,base.entity);
  const countries=a.countries===undefined?(entity===base.entity?base.countries:[]):list(a.countries,countryNames);
- return {period:pick(a.period,periods,base.period),entity,countries,division:pick(a.division,["all",...divisions],base.division),source:pick(a.source,["all",...sources],base.source),currency:pick(a.currency,Object.keys(currencies),base.currency) as Scope["currency"]};
+ const period=pick(a.period,periods,base.period);
+ const from=pick(a.from,availableMonths,a.period===undefined?base.from||"":"");
+ const to=pick(a.to,availableMonths,a.period===undefined?base.to||"":"");
+ const custom=from&&to&&availableMonths.indexOf(from)<=availableMonths.indexOf(to);
+ return {period,...(custom?{from,to}:{}),entity,countries:countries.slice().sort(),division:pick(a.division,["all",...divisions],base.division),source:pick(a.source,["all",...sources],base.source),currency:pick(a.currency,Object.keys(currencies),base.currency) as Scope["currency"]};
 }
 function select(s:Scope){
- const months=reportingPeriods.find(p=>p.id===s.period)!.months;
+ const months=s.from&&s.to?availableMonths.slice(availableMonths.indexOf(s.from),availableMonths.indexOf(s.to)+1):reportingPeriods.find(p=>p.id===s.period)!.months;
  const data=rows.filter(r=>months.includes(r.month)&&(s.entity==="all"||s.entity===r.region)&&(!s.countries.length||s.countries.includes(r.country))&&(s.division==="all"||s.division===r.division)&&(s.source==="all"||s.source===r.source));
  const last=months.filter(m=>data.some(r=>r.month===m)).at(-1);
  return {data,last};
@@ -50,7 +54,7 @@ const tools=[
 ];
 export async function POST(req:Request){
  const secret=process.env.FINANCE_DEMO_ACCESS_CODE;
- const token=process.env.AI_GATEWAY_API_KEY||process.env.VERCEL_OIDC_TOKEN;
+ const token=process.env.VERCEL_OIDC_TOKEN||(!process.env.VERCEL?process.env.AI_GATEWAY_API_KEY:undefined);
  const model="openai/gpt-5.4-mini"; // fixed, cost-controlled model; no client override
  if(!secret||secret.length<16||!token||process.env.FINANCE_DEMO_LIVE_ENABLED!=="true")return Response.json({error:"Live AI is not configured on this preview."},{status:503});
  const supplied=req.headers.get("authorization")?.replace(/^Bearer /,"")||"";
@@ -66,21 +70,23 @@ export async function POST(req:Request){
  const trace:string[]=[];
  const ui=obj(input.ui), currentReport=obj(ui.report);
  const uiContext={mode:pick(ui.mode,["overview","report","controls","sources"],"overview"),metrics:list(ui.metrics,metricNames,4),group:pick(ui.group,groups,"month"),chartStyle:pick(ui.chartStyle,["trend","bars","columns"],"trend"),focusedMetric:pick(ui.focusedMetric,metricNames,"revenue"),report:{title:str(currentReport.title,100),notes:str(currentReport.notes,2200),metrics:list(currentReport.metrics,metricNames,6),chartMetrics:list(currentReport.chartMetrics,metricNames,6),dimension:pick(currentReport.dimension,groups,"month"),sections:list(currentReport.sections,reportSections,8)}};
- let evidenceRead=false;
+ const evidence=new Map<string,Set<string>>();
+ const scopeKey=(s:Scope)=>JSON.stringify(s);
+ const markEvidence=(s:Scope,ms:string[])=>{const key=scopeKey(s);const seen=evidence.get(key)||new Set<string>();ms.forEach(m=>seen.add(m));evidence.set(key,seen);};
  let proposal:Obj|null=null;
  const execute=(name:string,raw:unknown)=>{
   const args=obj(raw),s=scopeOf(args,base),{data,last}=select(s),metrics=list(args.metrics,metricNames,8);
   const ms=metrics.length?metrics:["revenue","ebitda","margin"];
   if(name==="financial_snapshot"){
-   evidenceRead=true;
+   if(data.length)markEvidence(s,ms);
    const group=pick(args.group,groups,"");
    const breakdown=group?Array.from(new Set(data.map(r=>r[group as typeof groups[number]]))).map(key=>({key,metrics:values(data.filter(r=>r[group as typeof groups[number]]===key),group==="month"?key:last,s,ms)})):undefined;
    return {scope:s,records:data.length,metrics:values(data,last,s,ms),breakdown};
   }
   if(name==="compare_periods"){
-   evidenceRead=true;
    if(typeof args.comparisonPeriod!=="string"||!periods.includes(args.comparisonPeriod))return {error:"Choose an available comparison period."};
-   const prior={...s,period:args.comparisonPeriod},p=select(prior),cur=values(data,last,s,ms),prev=values(p.data,p.last,prior,ms);
+   const prior={...s,period:args.comparisonPeriod,from:undefined,to:undefined},p=select(prior),cur=values(data,last,s,ms),prev=values(p.data,p.last,prior,ms);
+   if(cur)markEvidence(s,ms);if(prev)markEvidence(prior,ms);
    return {scope:s,comparison:prior.period,current:cur,previous:prev,delta:cur&&prev?Object.fromEntries(ms.map(m=>[m,Math.round((cur[m]-prev[m])*100)/100])):null,deltaUnits:"Currency units for money; percentage points for ratios."};
   }
   if(name==="simulate_scenario"){
@@ -92,7 +98,9 @@ export async function POST(req:Request){
   }
   if(name==="inspect_controls")return {reconciliation:input.resolved===true?"Reviewed in demo":"QA-17 open; publication blocked",approval:"Human review required; no actual publication",sources,synthetic:true};
   if(name==="draft_report"){
-   if(!evidenceRead)return {error:"Read financial evidence with financial_snapshot or compare_periods before drafting."};
+   const draftCharts=list(args.chartMetrics,metricNames,4);
+   const seen=evidence.get(scopeKey(s));
+   if(!seen||![...ms,...draftCharts].every(m=>seen.has(m)))return {error:"Read financial evidence for the exact report scope and all selected metrics and charts before drafting."};
    if(!data.length)return {error:"No matching financial records."};
    const sections=list(args.sections,reportSections,8),chartMetrics=list(args.chartMetrics,metricNames,4);
    proposal={...s,metrics:ms.slice(0,4),group:pick(args.group,groups,uiContext.group),mode:"report",report:"Executive financial report",draft:{title:str(args.title,100),subtitle:str(args.subtitle,150),metrics:ms,chartMetrics,sections,commentary:str(args.commentary,2200)}};
@@ -105,7 +113,7 @@ export async function POST(req:Request){
   return {error:"Unknown tool"};
  };
  const history=Array.isArray(input.history)?input.history.slice(-6).flatMap(h=>{const x=obj(h);return ["user","assistant"].includes(String(x.role))?[{role:String(x.role),content:str(x.content,1000)}]:[];}):[];
- const messages:Message[]=[{role:"system",content:"You are the "+agent+" in SC-Analytics Finance Intelligence. Respond in the user's language. All records and controls are synthetic; use tools for every numerical assertion, never invent causes, distinguish hypotheses from results, use percentage points for margin changes. Current dashboard scope: "+JSON.stringify(base)+". Visible UI context: "+JSON.stringify(uiContext)+". For questions about the current chart, use its focused metric and grouping. For report creation or edits, call financial_snapshot first (or compare_periods for comparisons), then draft_report with the requested layout, concise evidence-linked narrative and selected metrics. Keep existing report selections on revisions unless the user asks otherwise. Use tools to inspect or compare multiple periods and propose a view only when useful. Only propose UI changes; never claim an approval, external action, live ERP access, real scheduling or document publication. Ask clarification when necessary. Keep answers concise, CFO-friendly, with numeric evidence and limitations. Do not request confidential data."},...history,{role:"user",content:question}];
+ const messages:Message[]=[{role:"system",content:"You are the "+agent+" in SC-Analytics Finance Intelligence. Respond in the user's language. All records and controls are synthetic; use tools for every numerical assertion, never invent causes, distinguish hypotheses from results, use percentage points for margin changes. Current selected scope: "+JSON.stringify(base)+". For custom date ranges use both from and to; for a different named period omit from and to. Visible UI context: "+JSON.stringify(uiContext)+". For questions about the current chart, use its focused metric and grouping. For report creation or edits, call financial_snapshot first (or compare_periods for comparisons), then draft_report with the requested layout, concise evidence-linked narrative and selected metrics. Keep existing report selections on revisions unless the user asks otherwise. Use tools to inspect or compare multiple periods and propose a view only when useful. Only propose UI changes; never claim an approval, external action, live ERP access, real scheduling or document publication. Ask clarification when necessary. Keep answers concise, CFO-friendly, with numeric evidence and limitations. Do not request confidential data."},...history,{role:"user",content:question}];
  const encoder=new TextEncoder();
  const stream=new ReadableStream<Uint8Array>({async start(controller){
   const emit=(event:Obj)=>{if(!req.signal.aborted)controller.enqueue(encoder.encode(JSON.stringify(event)+"\n"));};
